@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Global Learning AI</title>
+  <meta name="theme-color" content="#A51D35" />
+  <style>
+    :root {
+      --primary: #A51D35;
+      --primary-dark: #821629;
+      --accent: #FF7043;
+      --accent-soft: #FFF0E8;
+      --bg: #FFFBF8;
+      --card: #FFFFFF;
+      --text: #242124;
+      --muted: #706A6B;
+      --border: #EFE4DD;
+      --success: #1E7E34;
+      --success-bg: #E8F5E9;
+      --danger: #C62828;
+      --danger-bg: #FFEBEE;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(165, 29, 53, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .back-btn.show { display: inline-flex; }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .badge-local {
+      font-size: 11px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    /* Layout */
+    .container { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Greeting */
+    .greeting {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .greeting h1 { margin: 0 0 4px; font-size: 20px; color: var(--primary); }
+    .greeting p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* 4 Main Home Tiles */
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .home-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 146px;
+      transition: transform 0.1s;
+    }
+    .home-card:active { transform: scale(0.98); border-color: var(--accent); }
+    .home-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .home-card.primary-card {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .home-card.primary-card .home-icon {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+    .home-card.primary-card .home-desc { color: rgba(255,255,255,0.88); }
+    .home-title { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .home-desc { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
+    .card h3 { margin: 14px 0 6px; font-size: 14.5px; color: var(--text); }
+    .notice {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 10px 0 5px;
+      color: var(--text);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #DCCFC7;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-soft { background: var(--accent-soft); color: var(--primary); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 9px 12px; font-size: 13px; margin-top: 6px; width: auto; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* Lists */
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFFDFA;
+    }
+    .item-title { font-size: 15px; font-weight: 800; color: var(--text); margin: 0 0 4px; }
+    .item-meta { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+    .pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-right: 6px;
+    }
+    .empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: #242124;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 50;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 68px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 20px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Lesson output */
+    .lesson-box {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.6;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    /* Print / PDF support for Vietnamese */
+    @media print {
+      .topbar, .bottom-nav, .no-print { display: none !important; }
+      body { padding: 0; background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="backBtn" class="back-btn" onclick="go('home')" aria-label="Quay lại">←</button>
+      <div class="brand">Global Learning AI</div>
+    </div>
+    <div class="badge-local">Lưu trên máy</div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. TRANG CHỦ -->
+    <section id="view-home" class="view active">
+      <div class="greeting">
+        <h1 id="greetingText">Xin chào giáo viên!</h1>
+        <p>Chọn nhanh chức năng bạn cần để chuẩn bị và quản lý lớp học.</p>
+      </div>
+
+      <div class="home-grid">
+        <button class="home-card primary-card" onclick="go('studio')">
+          <div class="home-icon">✨</div>
+          <div class="home-title">TẠO GIÁO TRÌNH</div>
+          <div class="home-desc">AI Studio soạn nhanh khung bài học, từ vựng & bài tập</div>
+        </button>
+
+        <button class="home-card" onclick="go('classes')">
+          <div class="home-icon">🎥</div>
+          <div class="home-title">VÀO LỚP HỌC</div>
+          <div class="home-desc">Mở Google Meet, điểm danh & ghi nhận xét buổi học</div>
+        </button>
+
+        <button class="home-card" onclick="go('schedule')">
+          <div class="home-icon">📅</div>
+          <div class="home-title">LỊCH DẠY CỦA TÔI</div>
+          <div class="home-desc">Xem các buổi dạy sắp tới theo ngày giờ</div>
+        </button>
+
+        <button class="home-card" onclick="go('saved')">
+          <div class="home-icon">📚</div>
+          <div class="home-title">GIÁO TRÌNH ĐÃ LƯU</div>
+          <div class="home-desc">Mở lại, chỉnh sửa, in PDF hoặc xóa giáo trình</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>Trạng thái dữ liệu hiện tại</h2>
+        <div class="notice">
+          <strong>Lưu ý minh bạch:</strong> Ở phiên bản 1, toàn bộ giáo trình và lớp học được <strong>lưu trực tiếp trên điện thoại của bạn</strong> (tắt mở lại không mất). Chưa đồng bộ sang máy khác.
+        </div>
+        <div class="row-2">
+          <div class="item-card" style="margin:0; text-align:center;">
+            <div style="font-size:24px; font-weight:800; color:var(--primary);" id="statLessons">0</div>
+            <div style="font-size:12px; color:var(--muted);">Giáo trình đã lưu</div>
+          </div>
+          <div class="item-card" style="margin:0; text-align:center;">
+            <div style="font-size:24px; font-weight:800; color:var(--accent);" id="statClasses">0</div>
+            <div style="font-size:12px; color:var(--muted);">Lớp học đang có</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AI TEACHING STUDIO -->
+    <section id="view-studio" class="view">
+      <div class="card no-print">
+        <h2>AI Teaching Studio</h2>
+        <div class="notice">
+          Chế độ hiện tại: <strong>Dữ liệu mẫu thông minh (Miễn phí 100%)</strong> để bạn thử quy trình soạn giáo trình ngay. Khi cần AI thật tự viết mới, bạn có thể kết nối API sau.
+        </div>
+
+        <label for="fSubject">Môn học</label>
+        <select id="fSubject">
+          <option value="Tiếng Anh giao tiếp">Tiếng Anh giao tiếp</option>
+          <option value="Tiếng Anh trẻ em (Kids)">Tiếng Anh trẻ em (Kids)</option>
+          <option value="IELTS">IELTS</option>
+          <option value="Tiếng Trung cơ bản">Tiếng Trung cơ bản</option>
+          <option value="Toán / Kỹ năng khác">Toán / Kỹ năng khác</option>
+        </select>
+
+        <div class="row-2">
+          <div>
+            <label for="fAge">Độ tuổi học viên</label>
+            <input id="fAge" type="text" placeholder="VD: 11–12 tuổi" value="11–12 tuổi" />
+          </div>
+          <div>
+            <label for="fLevel">Trình độ</label>
+            <select id="fLevel">
+              <option value="Mới bắt đầu">Mới bắt đầu</option>
+              <option value="Cơ bản">Cơ bản</option>
+              <option value="Trung cấp">Trung cấp</option>
+              <option value="Nâng cao">Nâng cao</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="fTopic">Chủ đề bài học *</label>
+        <input id="fTopic" type="text" placeholder="VD: Giới thiệu bản thân & gia đình" />
+
+        <label for="fGoal">Mục tiêu buổi học</label>
+        <input id="fGoal" type="text" placeholder="VD: Học viên nói được 5 câu tự nhiên" />
+
+        <label for="fDuration">Thời lượng (phút)</label>
+        <select id="fDuration">
+          <option value="30">30 phút (Buổi học thử)</option>
+          <option value="45">45 phút</option>
+          <option value="60" selected>60 phút</option>
+          <option value="90">90 phút</option>
+        </select>
+
+        <label for="fNotes">Yêu cầu riêng của giáo viên</label>
+        <textarea id="fNotes" placeholder="VD: Nhiều trò chơi tương tác, ví dụ gần gũi..."></textarea>
+
+        <button class="btn btn-primary" onclick="generateLesson()">✨ Tạo giáo trình ngay</button>
+      </div>
+
+      <div id="lessonPreviewCard" class="card" style="display:none;">
+        <h2>Xem trước & Chỉnh sửa giáo trình</h2>
+        <label for="editLessonTitle" class="no-print">Tên giáo trình</label>
+        <input id="editLessonTitle" type="text" class="no-print" />
+        <label for="editLessonContent" class="no-print">Nội dung (có thể sửa trực tiếp trước khi lưu)</label>
+        <textarea id="editLessonContent" style="min-height:280px; line-height:1.55;"></textarea>
+
+        <div class="btn-group no-print">
+          <button class="btn btn-primary btn-sm" onclick="saveCurrentLesson()">💾 Lưu giáo trình</button>
+          <button class="btn btn-soft btn-sm" onclick="printLessonPDF()">🖨 Xuất / In PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GIÁO TRÌNH ĐÃ LƯU -->
+    <section id="view-saved" class="view">
+      <div class="card">
+        <h2>Giáo trình đã lưu</h2>
+        <div id="savedList"></div>
+      </div>
+    </section>
+
+    <!-- 4. QUẢN LÝ LỚP HỌC & GOOGLE MEET -->
+    <section id="view-classes" class="view">
+      <div class="card">
+        <h2 id="classFormTitle">Tạo lớp học mới</h2>
+        <div class="notice">
+          Nút Google Meet sẽ <strong>lưu và mở đường dẫn</strong> bạn dán vào. Chưa tự động tạo link họp mới qua API.
+        </div>
+
+        <input type="hidden" id="cEditId" />
+        <label for="cName">Tên lớp học *</label>
+        <input id="cName" type="text" placeholder="VD: Lớp Tiếng Anh 1-1 Bé Minh" />
+
+        <label for="cStudent">Thông tin học viên</label>
+        <input id="cStudent" type="text" placeholder="VD: Nguyễn Minh, lớp 6, học thử" />
+
+        <div class="row-2">
+          <div>
+            <label for="cDate">Ngày học *</label>
+            <input id="cDate" type="date" />
+          </div>
+          <div>
+            <label for="cTime">Giờ học *</label>
+            <input id="cTime" type="time" />
+          </div>
+        </div>
+
+        <label for="cMeet">Đường dẫn Google Meet</label>
+        <input id="cMeet" type="url" placeholder="https://meet.google.com/xxx-yyyy-zzz" />
+
+        <label for="cLessonId">Gắn giáo trình cho lớp</label>
+        <select id="cLessonId">
+          <option value="">-- Chưa chọn giáo trình --</option>
+        </select>
+
+        <label for="cAttendance">Điểm danh</label>
+        <select id="cAttendance">
+          <option value="Chưa diễn ra">Chưa diễn ra</option>
+          <option value="Có mặt">Có mặt</option>
+          <option value="Vắng mặt">Vắng mặt</option>
+          <option value="Dời lịch">Dời lịch</option>
+        </select>
+
+        <label for="cReview">Nhận xét sau buổi học</label>
+        <textarea id="cReview" placeholder="Ghi điểm mạnh, cần cải thiện..."></textarea>
+
+        <button class="btn btn-primary" onclick="saveClass()">💾 Lưu lớp học</button>
+        <button class="btn btn-soft" id="cCancelBtn" style="display:none;" onclick="resetClassForm()">Hủy chỉnh sửa</button>
+      </div>
+
+      <div class="card">
+        <h2>Danh sách lớp học</h2>
+        <div id="classesList"></div>
+      </div>
+    </section>
+
+    <!-- 5. LỊCH DẠY CỦA TÔI -->
+    <section id="view-schedule" class="view">
+      <div class="card">
+        <h2>Lịch dạy sắp tới</h2>
+        <div id="scheduleList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="home" onclick="go('home')"><span class="ico">🏠</span>Trang chủ</button>
+    <button class="nav-btn" data-nav="studio" onclick="go('studio')"><span class="ico">✨</span>Tạo bài</button>
+    <button class="nav-btn" data-nav="classes" onclick="go('classes')"><span class="ico">🎥</span>Lớp học</button>
+    <button class="nav-btn" data-nav="saved" onclick="go('saved')"><span class="ico">📚</span>Đã lưu</button>
+  </nav>
+
+  <script>
+    const KEY_LESSONS = "glai_lessons_v1";
+    const KEY_CLASSES = "glai_classes_v1";
+    let editingLessonId = null;
+
+    function getData(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setData(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch (e) {
+        showToast("Lỗi lưu dữ liệu! Có thể bộ nhớ trình duyệt đã đầy.", "error");
+        return false;
+      }
+    }
+
+    function showToast(msg, type = "success") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + type;
+      setTimeout(() => { el.className = "toast"; }, 2600);
+    }
+
+    function go(view) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.getElementById("backBtn").classList.toggle("show", view !== "home");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.nav === view);
+      });
+      if (view === "home") updateStats();
+      if (view === "saved") renderSavedLessons();
+      if (view === "classes") { populateLessonSelect(); renderClasses(); }
+      if (view === "schedule") renderSchedule();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateStats() {
+      const h = new Date().getHours();
+      const greet = h < 12 ? "Chào buổi sáng!" : h < 18 ? "Chào buổi chiều!" : "Chào buổi tối!";
+      document.getElementById("greetingText").textContent = greet + " Global Learning AI";
+      document.getElementById("statLessons").textContent = getData(KEY_LESSONS).length;
+      document.getElementById("statClasses").textContent = getData(KEY_CLASSES).length;
+    }
+
+    // AI Teaching Studio (Dữ liệu mẫu thông minh)
+    function generateLesson() {
+      const subject = document.getElementById("fSubject").value;
+      const age = document.getElementById("fAge").value.trim() || "Mọi lứa tuổi";
+      const level = document.getElementById("fLevel").value;
+      const topic = document.getElementById("fTopic").value.trim();
+      const goal = document.getElementById("fGoal").value.trim() || "Nắm vững kiến thức cơ bản và ứng dụng thực tế";
+      const duration = document.getElementById("fDuration").value;
+      const notes = document.getElementById("fNotes").value.trim() || "Không có";
+
+      if (!topic) {
+        showToast("Vui lòng nhập Chủ đề bài học!", "error");
+        document.getElementById("fTopic").focus();
+        return;
+      }
+
+      editingLessonId = null;
+      const title = `${subject} - ${topic} (${duration} phút)`;
+      const content =
+`GIÁO TRÌNH: ${title.toUpperCase()}
+• Đối tượng: ${age} | Trình độ: ${level}
+• Thời lượng: ${duration} phút
+• Yêu cầu riêng: ${notes}
+
+1. MỤC TIÊU BÀI HỌC
+- ${goal}
+- Học viên tự tin sử dụng từ vựng và mẫu câu liên quan đến chủ đề "${topic}".
+
+2. TỪ VỰNG TRỌNG TÂM & PHÁT ÂM
+- Từ 1: [Từ vựng mẫu 1] — Phát âm: /phiên-âm-1/ — Nghĩa: ...
+- Từ 2: [Từ vựng mẫu 2] — Phát âm: /phiên-âm-2/ — Nghĩa: ...
+- Từ 3: [Từ vựng mẫu 3] — Phát âm: /phiên-âm-3/ — Nghĩa: ...
+- Từ 4: [Từ vựng mẫu 4] — Phát âm: /phiên-âm-4/ — Nghĩa: ...
+
+3. NGỮ PHÁP / MẪU CÂU CHÍNH
+- Mẫu câu hỏi: What do you think about ${topic}?
+- Mẫu câu trả lời: I really like it because...
+
+4. HỘI THOẠI MẪU
+- Giáo viên: Hello! Today we will talk about ${topic}.
+- Học viên: Great! I am ready to learn.
+(Mở rộng thêm 3–4 lượt hỏi đáp phù hợp trình độ ${level}.)
+
+5. HOẠT ĐỘNG TƯƠNG TÁC (10 phút)
+- Trò chơi "Đoán nhanh - Phản xạ nhanh": Giáo viên nêu gợi ý, học viên đặt câu trong 5 giây.
+
+6. BÀI TẬP THỰC HÀNH
+- Bài 1: Đặt 3 câu hoàn chỉnh sử dụng từ vựng vừa học.
+- Bài 2: Điền từ thích hợp vào chỗ trống do giáo viên đọc.
+
+7. ĐÁP ÁN GỢI Ý
+- Bài 1: Đúng cấu trúc chủ ngữ + động từ + tân ngữ, phát âm rõ.
+- Bài 2: Học viên phản hồi đúng nghĩa theo ngữ cảnh.
+
+8. ĐÁNH GIÁ CUỐI BUỔI
+- Phát âm: [  ] Cần luyện thêm  [  ] Khá  [  ] Tốt
+- Phản xạ: [  ] Cần luyện thêm  [  ] Khá  [  ] Tốt
+- Bài tập về nhà: Ôn lại 4 từ vựng và quay video ngắn 30 giây.`;
+
+      document.getElementById("editLessonTitle").value = title;
+      document.getElementById("editLessonContent").value = content;
+      document.getElementById("lessonPreviewCard").style.display = "block";
+      document.getElementById("lessonPreviewCard").scrollIntoView({ behavior: "smooth" });
+      showToast("Đã tạo khung giáo trình mẫu thành công!");
+    }
+
+    function saveCurrentLesson() {
+      const title = document.getElementById("editLessonTitle").value.trim();
+      const content = document.getElementById("editLessonContent").value.trim();
+      if (!title || !content) {
+        showToast("Tên và nội dung giáo trình không được để trống!", "error");
+        return;
+      }
+      const list = getData(KEY_LESSONS);
+      const now = new Date().toLocaleString("vi-VN");
+      if (editingLessonId) {
+        const idx = list.findIndex(x => x.id === editingLessonId);
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], title, content, updatedAt: now };
+        }
+      } else {
+        list.unshift({
+          id: "les_" + Date.now(),
+          title,
+          content,
+          subject: document.getElementById("fSubject").value,
+          updatedAt: now
+        });
+      }
+      if (setData(KEY_LESSONS, list)) {
+        showToast("Đã lưu giáo trình vào máy!");
+        editingLessonId = null;
+        updateStats();
+      }
+    }
+
+    function printLessonPDF() {
+      window.print();
+    }
+
+    function renderSavedLessons() {
+      const box = document.getElementById("savedList");
+      const list = getData(KEY_LESSONS);
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">Chưa có giáo trình nào được lưu.<br>Hãy bấm <strong>Tạo bài</strong> để soạn giáo trình đầu tiên!</div>`;
+        return;
+      }
+      box.innerHTML = list.map(item => `
+        <div class="item-card">
+          <p class="item-title">${escapeHtml(item.title)}</p>
+          <p class="item-meta">Cập nhật: ${escapeHtml(item.updatedAt)}</p>
+          <div class="btn-group">
+            <button class="btn btn-soft btn-sm" onclick="openLesson('${item.id}')">Mở / Sửa</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLesson('${item.id}')">Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openLesson(id) {
+      const item = getData(KEY_LESSONS).find(x => x.id === id);
+      if (!item) return;
+      editingLessonId = item.id;
+      document.getElementById("editLessonTitle").value = item.title;
+      document.getElementById("editLessonContent").value = item.content;
+      document.getElementById("lessonPreviewCard").style.display = "block";
+      go("studio");
+      setTimeout(() => {
+        document.getElementById("lessonPreviewCard").scrollIntoView({ behavior: "smooth" });
+      }, 150);
+    }
+
+    function deleteLesson(id) {
+      if (!confirm("Bạn chắc chắn muốn xóa giáo trình này?")) return;
+      const list = getData(KEY_LESSONS).filter(x => x.id !== id);
+      if (setData(KEY_LESSONS, list)) {
+        showToast("Đã xóa giáo trình.");
+        renderSavedLessons();
+        updateStats();
+      }
+    }
+
+    // Classes & Google Meet
+    function populateLessonSelect() {
+      const sel = document.getElementById("cLessonId");
+      const lessons = getData(KEY_LESSONS);
+      const current = sel.value;
+      sel.innerHTML = `<option value="">-- Chưa chọn giáo trình --</option>` +
+        lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join("");
+      sel.value = current;
+    }
+
+    function saveClass() {
+      const name = document.getElementById("cName").value.trim();
+      const student = document.getElementById("cStudent").value.trim();
+      const date = document.getElementById("cDate").value;
+      const time = document.getElementById("cTime").value;
+      const meet = document.getElementById("cMeet").value.trim();
+      const lessonId = document.getElementById("cLessonId").value;
+      const attendance = document.getElementById("cAttendance").value;
+      const review = document.getElementById("cReview").value.trim();
+      const editId = document.getElementById("cEditId").value;
+
+      if (!name || !date || !time) {
+        showToast("Vui lòng nhập Tên lớp, Ngày và Giờ học!", "error");
+        return;
+      }
+
+      const list = getData(KEY_CLASSES);
+      const payload = {
+        id: editId || "cls_" + Date.now(),
+        name, student, date, time, meet, lessonId, attendance, review
+      };
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx >= 0) list[idx] = payload;
+      } else {
+        list.unshift(payload);
+      }
+
+      if (setData(KEY_CLASSES, list)) {
+        showToast("Đã lưu thông tin lớp học!");
+        resetClassForm();
+        renderClasses();
+        updateStats();
+      }
+    }
+
+    function resetClassForm() {
+      document.getElementById("cEditId").value = "";
+      document.getElementById("classFormTitle").textContent = "Tạo lớp học mới";
+      document.getElementById("cName").value = "";
+      document.getElementById("cStudent").value = "";
+      document.getElementById("cDate").value = "";
+      document.getElementById("cTime").value = "";
+      document.getElementById("cMeet").value = "";
+      document.getElementById("cLessonId").value = "";
+      document.getElementById("cAttendance").value = "Chưa diễn ra";
+      document.getElementById("cReview").value = "";
+      document.getElementById("cCancelBtn").style.display = "none";
+    }
+
+    function editClass(id) {
+      const c = getData(KEY_CLASSES).find(x => x.id === id);
+      if (!c) return;
+      populateLessonSelect();
+      document.getElementById("cEditId").value = c.id;
+      document.getElementById("classFormTitle").textContent = "Chỉnh sửa lớp học";
+      document.getElementById("cName").value = c.name;
+      document.getElementById("cStudent").value = c.student || "";
+      document.getElementById("cDate").value = c.date;
+      document.getElementById("cTime").value = c.time;
+      document.getElementById("cMeet").value = c.meet || "";
+      document.getElementById("cLessonId").value = c.lessonId || "";
+      document.getElementById("cAttendance").value = c.attendance || "Chưa diễn ra";
+      document.getElementById("cReview").value = c.review || "";
+      document.getElementById("cCancelBtn").style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteClass(id) {
+      if (!confirm("Bạn chắc chắn muốn xóa lớp học này?")) return;
+      const list = getData(KEY_CLASSES).filter(x => x.id !== id);
+      if (setData(KEY_CLASSES, list)) {
+        showToast("Đã xóa lớp học.");
+        renderClasses();
+        updateStats();
+      }
+    }
+
+    function renderClasses() {
+      const box = document.getElementById("classesList");
+      const list = getData(KEY_CLASSES);
+      const lessons = getData(KEY_LESSONS);
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">Chưa có lớp học nào.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const les = lessons.find(l => l.id === c.lessonId);
+        const meetBtn = c.meet
+          ? `<a class="btn btn-accent btn-sm" href="${escapeHtml(c.meet)}" target="_blank" rel="noopener">🎥 Vào Google Meet</a>`
+          : "";
+        const lesBtn = les
+          ? `<button class="btn btn-soft btn-sm" onclick="openLesson('${les.id}')">📖 Xem giáo trình</button>`
+          : "";
+        return `
+          <div class="item-card">
+            <p class="item-title">${escapeHtml(c.name)}</p>
+            <p class="item-meta">
+              <span class="pill">${escapeHtml(c.attendance)}</span>
+              📅 ${escapeHtml(c.date)} • ⏰ ${escapeHtml(c.time)}
+              ${c.student ? "<br>👤 " + escapeHtml(c.student) : ""}
+              ${les ? "<br>📚 Giáo trình: " + escapeHtml(les.title) : ""}
+              ${c.review ? "<br>📝 Nhận xét: " + escapeHtml(c.review) : ""}
+            </p>
+            <div class="btn-group">
+              ${meetBtn}
+              ${lesBtn}
+              <button class="btn btn-soft btn-sm" onclick="editClass('${c.id}')">Sửa / Điểm danh</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteClass('${c.id}')">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSchedule() {
+      const box = document.getElementById("scheduleList");
+      const list = getData(KEY_CLASSES).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">Lịch dạy đang trống.<br>Thêm lớp ở mục <strong>Lớp học</strong> để hiện tại đây.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => `
+        <div class="item-card">
+          <p class="item-title">${escapeHtml(c.date)} — ${escapeHtml(c.time)}</p>
+          <p class="item-meta"><strong>${escapeHtml(c.name)}</strong> ${c.student ? "(" + escapeHtml(c.student) + ")" : ""} • ${escapeHtml(c.attendance)}</p>
+          <div class="btn-group">
+            ${c.meet ? `<a class="btn btn-accent btn-sm" href="${escapeHtml(c.meet)}" target="_blank" rel="noopener">🎥 Mở Meet</a>` : ""}
+            <button class="btn btn-soft btn-sm" onclick="editClass('${c.id}'); go('classes');">Chi tiết</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    updateStats();
+  </script>
+</body>
+</html>
